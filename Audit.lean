@@ -1,0 +1,183 @@
+module
+import IsingGraphCovers
+import all IsingGraphCovers.Common.Graph
+import all IsingGraphCovers.Common.Ising
+import all IsingGraphCovers.Common.Ensemble
+import all IsingGraphCovers.Common.Returns
+import all IsingGraphCovers.Common.Faces
+import all IsingGraphCovers.Common.TreeGauge
+import all IsingGraphCovers.Paper01.CycleLift
+import all IsingGraphCovers.Paper01.Monodromy
+import all IsingGraphCovers.Paper01.Deficit
+import all IsingGraphCovers.Paper01.Tilt
+import all IsingGraphCovers.Paper01.Coexistence
+import all IsingGraphCovers.Paper01.Rate
+import all IsingGraphCovers.Paper01.Window
+import all IsingGraphCovers.Paper01.Selection
+import all IsingGraphCovers.Paper01.Bounds
+import all IsingGraphCovers.Paper01.Center
+import all IsingGraphCovers.Paper01.Peaks
+import all IsingGraphCovers.Paper01.Transfer
+import all IsingGraphCovers.Paper01.WindowLaw
+import all IsingGraphCovers.Paper01.Counts
+import all IsingGraphCovers.Paper01.TheoremA
+import all IsingGraphCovers.Paper01.Replica
+import all IsingGraphCovers.Paper01.SimpleZero
+import all IsingGraphCovers.Paper01.LocalZeros
+import all IsingGraphCovers.Paper01.Strip
+import all IsingGraphCovers.Paper01.Height
+import all IsingGraphCovers.Paper01.LowBranch
+import all IsingGraphCovers.Paper01.Localization
+import all IsingGraphCovers.Paper01.PressureLDP
+import all IsingGraphCovers.Paper01.WiringLaw
+import all IsingGraphCovers.Paper01.FixedSheets
+import all IsingGraphCovers.Paper01.SplitSpin
+import all IsingGraphCovers.Paper01.OneSheet
+import all IsingGraphCovers.Paper01.LogWeight
+import all IsingGraphCovers.Paper01.UniformMoment
+import all IsingGraphCovers.Paper01.ResidualBand
+import all IsingGraphCovers.Paper01.LocalCount
+import all IsingGraphCovers.Paper01.FromResidual
+import all IsingGraphCovers.Paper01.HiddenInputs
+import all IsingGraphCovers.Paper01.ShortPaths
+import all IsingGraphCovers.Paper01.HiddenMoment
+import all IsingGraphCovers.Paper01.ResidualCriterion
+import all IsingGraphCovers.Paper01.Propagation
+import all IsingGraphCovers.Paper01.Circuit
+import all IsingGraphCovers.Paper01.EvenGas
+import all IsingGraphCovers.Paper01.CircuitTail
+import all IsingGraphCovers.Paper01.HighTemperature
+import all IsingGraphCovers.Paper01.Pieces
+import all IsingGraphCovers.Paper01.PieceSize
+import all IsingGraphCovers.Paper01.PieceCost
+import all IsingGraphCovers.Paper01.ColdSpins
+import all IsingGraphCovers.Paper01.ColdPieces
+import all IsingGraphCovers.Paper01.LowTemperature
+import all IsingGraphCovers.Paper01.BetheTables
+import all IsingGraphCovers.Paper01.BetheCold
+import all IsingGraphCovers.Paper01.BetheEntropy
+import all IsingGraphCovers.Paper01.BetheWarm
+import all IsingGraphCovers.Paper01.FieldTemperature
+import all IsingGraphCovers.Paper01.UniformResidual
+import all IsingGraphCovers.Paper01.LiftGirth
+import all IsingGraphCovers.Paper01.LiftProjection
+import all IsingGraphCovers.Paper01.TreeBalance
+import all IsingGraphCovers.Paper01.CapacityRank
+import all IsingGraphCovers.Paper01.PressureRange
+import all IsingGraphCovers.Paper01.ExponentialTransfer
+import all IsingGraphCovers.Paper01.SheetCount
+import all IsingGraphCovers.Paper01.FreeTail
+import all IsingGraphCovers.Paper01.SheetTilt
+import all IsingGraphCovers.Paper01.SheetLDP
+import all IsingGraphCovers.Paper01.ComponentKernel
+import all IsingGraphCovers.Paper01.ComponentUpper
+import all IsingGraphCovers.Paper01.ComponentLower
+import all IsingGraphCovers.Paper01.ComponentEnvelope
+import all IsingGraphCovers.Paper01.FirstTransition
+import all IsingGraphCovers.Paper01.OrbitPressure
+import all IsingGraphCovers.Paper01.KinkBound
+import all IsingGraphCovers.Paper01.AnimalCount
+import all IsingGraphCovers.Paper01.PositiveGas
+import all IsingGraphCovers.Paper01.PolymerTail
+import all IsingGraphCovers.Paper01.FieldGas
+import all IsingGraphCovers.Paper01.PinnedClusters
+import all IsingGraphCovers.Paper01.ClusterCost
+import all IsingGraphCovers.Paper01.Pinning
+import all IsingGraphCovers.Paper01.ColdReduction
+import all IsingGraphCovers.Paper01.BondLaw
+import all IsingGraphCovers.Paper01.BondExpansion
+import all IsingGraphCovers.Paper01.BondComponents
+import all IsingGraphCovers.Paper01.BondMeasure
+import all IsingGraphCovers.Paper01.BondGeometry
+import all IsingGraphCovers.Paper01.ColdGeometry
+import all IsingGraphCovers.Paper01.CriticalMoment
+import all IsingGraphCovers.Paper01.SheetBlocks
+import all IsingGraphCovers.Paper01.Pointing
+import all IsingGraphCovers.Paper01.OrbitSpin
+import all IsingGraphCovers.Paper01.Transitivity
+import all IsingGraphCovers.Paper01.Conjugate
+import all IsingGraphCovers.Paper01.OrbitClasses
+import all IsingGraphCovers.Paper01.CoverTypes
+import all IsingGraphCovers.Paper01.OrbitIdentity
+import all IsingGraphCovers.Paper01.ConnectedMass
+import all IsingGraphCovers.Paper01.MomentRange
+import all IsingGraphCovers.Paper01.ConnectedRate
+import all IsingGraphCovers.Paper01.RateBoundary
+import all IsingGraphCovers.Paper01.LeadingLaw
+import all IsingGraphCovers.Paper01.EvenWitness
+import all IsingGraphCovers.Paper01.EdgeGas
+import all IsingGraphCovers.Paper01.ExtensiveGain
+import all IsingGraphCovers.Paper01.LeadingCriterion
+import all IsingGraphCovers.Paper01.DiagramWarm
+import all IsingGraphCovers.Paper01.ResidualGap
+import all IsingGraphCovers.Paper01.OneTransition
+import Lean.Util.CollectAxioms
+
+/-! Check transitive axiom dependencies of the entire series, including
+auxiliary declarations. Also guard a few conventions on small examples. -/
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
+  let mut checked : Nat := 0
+  for (name, info) in env.constants.toList do
+    if (`IsingGraphCovers).isPrefixOf ((privateToUserName? name).getD name) then
+      let extra := (← collectAxioms name).filter (fun ax => !allowed.contains ax)
+      unless extra.isEmpty do
+        throwError "unexpected axioms for {name}: {extra}"
+      if info.isTheorem then checked := checked + 1
+  if checked == 0 then throwError "no series theorems found"
+  logInfo m!"Series audit passed ({checked} theorem declarations, including generated ones)."
+
+open IsingGraphCovers
+open scoped Classical in
+example {V E : Type} [Fintype V] [Fintype E] (G : Graph V E)
+    (J : E → ℝ) (h : V → ℝ) (M : ℕ) [Nonempty (G.ConnectedWiring M)] (q : ℝ) :
+    ∑ w, (G.connectedCovers J h M).prob q w = 1 :=
+  Ensemble.sum_prob _ _
+example : Fintype.card (Wiring (Fin 3) 2) = 8 := by rw [Wiring.count]; decide
+example (w : Wiring Unit 2) :
+    Wiring.fixed w [((), false), ((), true)] = 2 := by
+  simp [Wiring.fixed, Wiring.follow]
+example (w : Wiring Unit 2) (i j : Fin 2) :
+    Wiring.switch w () i j () i = w () j := by simp [Wiring.switch]
+example : Wiring.moved (fun _ : Unit => Equiv.swap (0 : Fin 2) 1) [((), true)] = 2 := by
+  decide
+example (D : ℝ) (h : 1 < D) :
+    ∃! x, x ∈ Set.Ioo 0 (1/D) ∧ Real.log x = D * (x-1) :=
+  Phase.coexistence_root h
+
+-- At zero field, the high-temperature bound uses only combinatorial hypotheses.
+example {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
+    {G : Graph V E} {g : ℕ} (H : Circuit.TreeBalance G g)
+    (hc : G.support.Connected) (hr : 2 ≤ G.cycleRank) :
+    ∃ j > (0:ℝ), ∀ J ∈ Set.Ioc (0:ℝ) j,
+      G.UniformResidual (fun _ => J) 0 (Bethe.pressure G 0 (fun _ => J)) ∧
+      G.WiringLaw (fun _ => J) 0 (Bethe.pressure G 0 (fun _ => J)) :=
+  H.wiringLaw hc hr
+
+-- Both speeds, including the geometric observable, with the same hypotheses.
+example {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
+    {G : Graph V E} {g : ℕ} (H : Circuit.TreeBalance G g)
+    (hc : G.support.Connected) (hr : 2 ≤ G.cycleRank) :
+    ∃ j > (0:ℝ), ∀ J ∈ Set.Ioc (0:ℝ) j,
+      G.TwoSpeeds (fun _ => J) 0 (Bethe.pressure G 0 (fun _ => J)) :=
+  H.twoSpeeds hc hr
+
+-- Theorem B, leading order. Couplings can differ and no balance data is supplied.
+example {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
+    {G : Graph V E} (hc : G.support.Connected) (hr : 2 ≤ G.cycleRank) :
+    ∃ j > (0:ℝ), ∀ J : E → ℝ, (∀ e, J e ∈ Set.Ioc (0:ℝ) j) →
+      Orbits.LeadingLaw G J 0 (Bethe.pressure G 0 J) :=
+  Orbits.high_temperature hc hr
+
+-- On balanced bases the two entropy scales and the two lines hold together.
+example {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
+    {G : Graph V E} {g : ℕ} (bal : Circuit.TreeBalance G g)
+    (hc : G.support.Connected) (hr : 2 ≤ G.cycleRank) :
+    ∃ j > (0:ℝ), ∀ u ∈ Set.Ioc (0:ℝ) j,
+      let J : E → ℝ := fun _ => u
+      let p := Bethe.pressure G 0 J
+      Orbits.TwoLines G J 0 p ∧ G.TwoSpeeds J 0 p := by
+  obtain ⟨j,hj,law⟩ := Orbits.balanced_high_temperature bal hc hr
+  exact ⟨j,hj,fun u hu => ⟨(law u hu).2.1,(law u hu).2.2.2.2⟩⟩
