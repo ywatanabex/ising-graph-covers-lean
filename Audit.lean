@@ -111,6 +111,38 @@ import all IsingGraphCovers.Paper01.LeadingCriterion
 import all IsingGraphCovers.Paper01.DiagramWarm
 import all IsingGraphCovers.Paper01.ResidualGap
 import all IsingGraphCovers.Paper01.OneTransition
+import all IsingGraphCovers.Paper02.Aligned
+import all IsingGraphCovers.Paper02.Avoidance
+import all IsingGraphCovers.Paper02.Bowtie
+import all IsingGraphCovers.Paper02.BowtieRemainder
+import all IsingGraphCovers.Paper02.CapacityRate
+import all IsingGraphCovers.Paper02.CircuitRemainder
+import all IsingGraphCovers.Paper02.Conditioning
+import all IsingGraphCovers.Paper02.CoverBound
+import all IsingGraphCovers.Paper02.Diamond
+import all IsingGraphCovers.Paper02.EdgeSharing
+import all IsingGraphCovers.Paper02.Euler
+import all IsingGraphCovers.Paper02.FiniteTest
+import all IsingGraphCovers.Paper02.FlatPairs
+import all IsingGraphCovers.Paper02.FrameBound
+import all IsingGraphCovers.Paper02.FreeChords
+import all IsingGraphCovers.Paper02.Girth
+import all IsingGraphCovers.Paper02.Nested
+import all IsingGraphCovers.Paper02.Overlap
+import all IsingGraphCovers.Paper02.Packing
+import all IsingGraphCovers.Paper02.PackingBound
+import all IsingGraphCovers.Paper02.RankTwo
+import all IsingGraphCovers.Paper02.RateFloor
+import all IsingGraphCovers.Paper02.Reserve
+import all IsingGraphCovers.Paper02.SheetGas
+import all IsingGraphCovers.Paper02.SplitCuts
+import all IsingGraphCovers.Paper02.SurfaceWindow
+import all IsingGraphCovers.Paper02.Surfaces
+import all IsingGraphCovers.Paper02.TreeExtension
+import all IsingGraphCovers.Paper02.Triangles
+import all IsingGraphCovers.Paper02.TwoChords
+import all IsingGraphCovers.Paper02.TwoPeaks
+import all IsingGraphCovers.Paper02.WeightedInputs
 import Lean.Util.CollectAxioms
 
 /-! Check transitive axiom dependencies of the entire series, including
@@ -181,3 +213,35 @@ example {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
       Orbits.TwoLines G J 0 p ∧ G.TwoSpeeds J 0 p := by
   obtain ⟨j,hj,law⟩ := Orbits.balanced_high_temperature bal hc hr
   exact ⟨j,hj,fun u hu => ⟨(law u hu).2.1,(law u hu).2.2.2.2⟩⟩
+
+-- The finite graphs in Part II share the connected threshold.
+example :
+    ∃ j > (0:ℝ), ∀ J ∈ Set.Ioc (0:ℝ) j,
+      Triangles.BowtieLaw J ∧ Triangles.ConditionedLaw Triangles.bowtie J ∧
+      Triangles.DiamondLaw J ∧ Triangles.ConditionedLaw Triangles.diamond J :=
+  Triangles.two_triangles
+
+example (m : ℕ) :
+    Nat.card {p : Equiv.Perm (Fin m) × Equiv.Perm (Fin m) // Commute p.1 p.2} =
+      Nat.card (Nat.Partition m) * m.factorial :=
+  Surfaces.flat_pairs m
+
+-- The first transition from the graph alone, with no tree or girth certificate.
+example {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
+    {G : Graph V E} (hc : G.support.Connected) (hr : 2 ≤ G.cycleRank) :
+    ∃ j > (0:ℝ), ∀ J ∈ Set.Ioc (0:ℝ) j,
+      Orbits.tau G (fun _ => J) 0 (Bethe.pressure G 0 (fun _ => J)) <
+        1 / Real.log (1 + Real.tanh J ^ Circuit.girth G) ↔
+      Circuit.Sharing G (Circuit.girth G) := by
+  obtain ⟨j,hj,law⟩ := Circuit.edge_sharing hc hr
+  exact ⟨j,hj,fun J hJ => (law J hJ).1⟩
+
+-- The Part II finite-cover witness uses no surface hypothesis.
+example {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
+    {G : Graph V E} (hc : G.support.Connected) (hr : 2 ≤ G.cycleRank) :
+    ∃ j > (0:ℝ), ∀ J : E → ℝ, (∀ e, J e ∈ Set.Ioc (0:ℝ) j) →
+      let p := Bethe.pressure G 0 J
+      Orbits.tau G J 0 p < Orbits.sigma G J 0 p ↔
+        ∃ (m : ℕ) (w : Wiring E m), (G.lift w).support.Connected ∧
+          (G.cycleRank-1)*(m:ℝ)+1 < Orbits.sigma G J 0 p * G.gain J 0 p w :=
+  Orbits.warm_witness hc hr

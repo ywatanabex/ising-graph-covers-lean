@@ -1,7 +1,12 @@
 # Statistical Mechanics on the Space of Graph Covers
 
-Selected Lean proofs for the series. The first release covers parts of
-*Two Entropy Scales and Phase Coexistence in Ising-Weighted Graph Covers* (Part I).
+Selected Lean proofs for the series. Each tag includes the earlier parts.
+
+| Part | Manuscript | Fixed version |
+| --- | --- | --- |
+| I | Two Entropy Scales and Phase Coexistence in Ising-Weighted Graph Covers | [v1.0.0](https://github.com/ywatanabex/ising-graph-covers-lean/tree/v1.0.0) |
+| II | Cycles, Surfaces, and Phase Diagrams of Ising-Weighted Graph Covers | [v1.1.0](https://github.com/ywatanabex/ising-graph-covers-lean/tree/v1.1.0) |
+
 Both Lean and Mathlib are pinned to **v4.37.0**. The lockfile records the resolved commits.
 
 ## Build
@@ -298,10 +303,155 @@ the general pressure range, the second-order
 analysis at the breakpoints in B, the derivation of the two peaks from
 active components for C, the full asymptotic cost in D and Appendix B.
 
+## Part II
+
+The [Part II module](IsingGraphCovers/Paper02.lean) includes the two leading
+phase diagrams in A, the diamond window for all covers and the edge-sharing
+criterion in B. The bowtie windows and the surface results use additional
+estimates specified below. Theorems E and F are outside this release.
+
+```lean
+import IsingGraphCovers.Paper02
+open IsingGraphCovers
+
+#check Triangles.contrast
+#check Triangles.two_triangles
+#check Triangles.bowtie_remainder
+#check Triangles.bowtie_all_window
+#check Triangles.bowtie_connected_window
+#check Circuit.edge_sharing
+#check Ensemble.Nested.coexistence
+#check Surfaces.selected_lift
+#check Surfaces.torus_both
+#check Surfaces.flat_pairs
+#check Orbits.warm_witness
+#check Surfaces.euler_criterion
+```
+
+### A. Two triangles
+
+[Triangles.contrast](IsingGraphCovers/Paper02/Conditioning.lean) proves, at
+zero field and sufficiently small uniform positive coupling, that
+
+```text
+τ(diamond) < σ(diamond) = σ(bowtie) = τ(bowtie).
+```
+
+[Triangles.two_triangles](IsingGraphCovers/Paper02/Conditioning.lean) starts
+with the [two finite graphs](IsingGraphCovers/Paper02/Triangles.lean) and
+the Ising spin sum. Set t = tanh J, A = log(1 + t³) and Δ = log(1 + 2t³ + t⁴).
+The centered leading terms at scale M log M are
+
+| Base | All covers | Connected covers |
+| --- | --- | --- |
+| Bowtie | 2 max(0, λA − 1) | max(0, λA − 1) |
+| Diamond | max(0, λΔ − 2) | max(0, λA − 1) |
+
+Each column uses its own uniform probability law. The proof combines a
+[split of the circuit cuts](IsingGraphCovers/Paper02/SplitCuts.lean),
+[uniform bounds on the gain](IsingGraphCovers/Paper02/FrameBound.lean),
+[connected counting](IsingGraphCovers/Paper02/CapacityRate.lean) and
+[matching lower bounds](IsingGraphCovers/Paper02/RankTwo.lean).
+For the [diamond](IsingGraphCovers/Paper02/Diamond.lean) it also proves
+the all-cover window, including its location, equal weights at the center,
+logistic probabilities at distance s/M and exponential exclusion of the
+intervening compact pressure intervals for every real tilt.
+
+For the bowtie, [bowtie_remainder](IsingGraphCovers/Paper02/BowtieRemainder.lean)
+proves the conditional residual estimate in the first window. Align the
+four tree edges. Prescribe the **exact** fixed sets F₁ and F₂ on the two
+remaining edges. Write U for log Z minus M times the Bethe pressure and
+R = U − A(|F₁| + |F₂|). For some δ > 0 and B ≥ 0, for every sufficiently
+large M, every feasible pair of sets and every 0 ≤ q ≤ 2 log M / A,
+
+```text
+0 ≤ log E[exp(qR) | F₁, F₂] ≤ B M^(1−δ).
+```
+
+[prescribed_count](IsingGraphCovers/Paper02/BowtieRemainder.lean) counts
+both triangles on each sheet in the intersection. The
+[weighted count](IsingGraphCovers/Paper02/WeightedInputs.lean) records
+[one bit per hidden input](IsingGraphCovers/Paper02/Avoidance.lean) to undo
+any extra matches. This preserves the entire family of
+[shortest lifted circuits](IsingGraphCovers/Paper02/CircuitRemainder.lean).
+
+The [bowtie window proofs](IsingGraphCovers/Paper02/Bowtie.lean) take the
+two variational formulas as hypotheses. The connected calculation starts
+with the fractions of sheets fixed by just one permutation. It proves the
+entropy reduction, the maximizer with u − 1/u = exp(−vA), and concentration.
+The resulting response is real analytic and strictly increasing. The
+remaining step for each window is to derive its variational formula from
+the counts of fixed sets and the spin sum, with transitivity in the
+connected case.
+
+### B. Circuits and entropy
+
+[edge_sharing](IsingGraphCovers/Paper02/EdgeSharing.lean) proves the
+first-transition criterion from the graph alone. For a finite connected
+base of cycle rank r ≥ 2 in zero field, let g be the
+[girth](IsingGraphCovers/Paper02/Girth.lean) and A = log(1 + tanh(J)^g).
+At every sufficiently small uniform J > 0,
+
+```text
+τ < 1/A  ↔  two distinct shortest circuits share an edge.
+```
+
+* With s shared edges, τ ≤ 2/Bₛ < 1/A where
+  Bₛ = log(1 + 2t^g + t^(2g−2s)) and t = tanh J. For r > 2 the same
+  upper bound holds for σ. The proof finds a
+  [forest in the union](IsingGraphCovers/Paper02/TwoChords.lean),
+  [extends it to a tree](IsingGraphCovers/Paper02/TreeExtension.lean)
+  and applies the [polynomial bound](IsingGraphCovers/Paper02/SheetGas.lean).
+  A [free chord](IsingGraphCovers/Paper02/FreeChords.lean) suffices for
+  transitivity at a cost of at most a factor M.
+* Without a shared edge, τ = σ = 1/A. The proof
+  [packs longer circuits](IsingGraphCovers/Paper02/Packing.lean) so that
+  two selected circuits never touch the same shortest circuit. It then
+  [reserves one input per circuit](IsingGraphCovers/Paper02/Reserve.lean)
+  and [bounds the leading term at 1/A](IsingGraphCovers/Paper02/PackingBound.lean).
+
+For general bases the full leading curves, first-window concentration and
+the cycle-polynomial envelope remain outside the formalization.
+
+[Nested](IsingGraphCovers/Paper02/Nested.lean) proves the entropy identity
+for two nested maximizers. Given the variational formula and bounded
+pressures, one extra circuit gives a continuous response and d ≥ 2 gives a
+coexistence window with log x = d(x − 1).
+
+### C. Comparison of thresholds
+
+[Orbits.warm_witness](IsingGraphCovers/Paper02/FiniteTest.lean) proves
+the following criterion at zero field for sufficiently weak positive
+edge couplings. The strict inequality τ < σ holds exactly when some finite
+connected m-sheet cover has total gain U satisfying σU > (r − 1)m + 1.
+With the Part I leading law as input the same test applies to other fields.
+[Surfaces.euler_criterion](IsingGraphCovers/Paper02/Euler.lean) derives
+the sign test from that law and the short-cycle and local comparison
+estimates. At Euler characteristic zero the error after accounting for
+defects must be independent of m. The topological estimates themselves
+remain outside this formalization.
+
+### D. Surface windows
+
+[Formula](IsingGraphCovers/Paper02/TwoPeaks.lean) is a Laplace principle
+for every continuous pressure test, with one common centering. The
+[pressure bound](IsingGraphCovers/Paper02/CoverBound.lean) follows directly
+from the spin sum. The [window theorem](IsingGraphCovers/Paper02/SurfaceWindow.lean)
+derives the two-point law and the uniform exclusion bound.
+
+[Surfaces.selected_lift and torus_both](IsingGraphCovers/Paper02/Surfaces.lean)
+apply this argument to the actual ensembles under the specified entropy
+formulas. The exponent for a connected m-sheet phase is its cycle rank
+1 + m(r − 1), including m = 1 and 2. The torus selects the endpoints in
+both ensembles. [flat_pairs](IsingGraphCovers/Paper02/FlatPairs.lean)
+independently proves that the number of commuting permutation pairs is
+M! times the number of partitions of M. The full surface counts and the
+derivation of the Laplace principles are not included.
+
 ## Adding later parts
 
 Keep reusable definitions in `IsingGraphCovers/Common/`. Give each new part
-its own directory and entry module, for example `IsingGraphCovers/Paper02.lean`.
+its own directory and entry module, for example `IsingGraphCovers/Paper03.lean`.
 Import Common or the individual modules needed. Common must not import a part.
 Export the entry module from `IsingGraphCovers.lean` and add an `import all`
 for each new proof module in [Audit.lean](Audit.lean) to include private helpers.
