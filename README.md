@@ -7,6 +7,7 @@ Selected Lean proofs for the series. Each tag includes the earlier parts.
 | I | Two Entropy Scales and Phase Coexistence in Ising-Weighted Graph Covers | [v1.0.0](https://github.com/ywatanabex/ising-graph-covers-lean/tree/v1.0.0) |
 | II | Cycles, Surfaces, and Phase Diagrams of Ising-Weighted Graph Covers | [v1.1.0](https://github.com/ywatanabex/ising-graph-covers-lean/tree/v1.1.0) |
 | III | Equivalent Large Deviation Problems for Lee–Yang Zeros and Local Statistics of Random Cubic Graphs | [v1.2.0](https://github.com/ywatanabex/ising-graph-covers-lean/tree/v1.2.0) |
+| IV | Structural Transitions and Slow Rewiring in Ising-Weighted Graph Covers | [v1.3.0](https://github.com/ywatanabex/ising-graph-covers-lean/tree/v1.3.0) |
 
 Both Lean and Mathlib are pinned to **v4.37.0**. The lockfile records the resolved commits.
 
@@ -555,10 +556,275 @@ These results concern images of exact codes. Passing to neighbourhoods of
 local laws also needs decoding and repair of approximate codes. The full
 four-way equivalence in B, Theorem C and the other parts of D are not claimed.
 
+## Part IV
+
+[Part IV](IsingGraphCovers/Paper04.lean) treats the tetrahedron at zero
+field with a common positive coupling. The same small-coupling interval
+works for both macroscopic limits and the two mixing estimates.
+[SharpWindows](IsingGraphCovers/Paper04/SharpWindows.lean) gives the
+first correction to the exact median in B and the connected window in C
+on a common interval, with both residual estimates proved.
+[GlobalZeros](IsingGraphCovers/Paper04/GlobalZeros.lean) compares the
+distances of the two replica zero sets to the entire real axis. The
+variable is the complex order `q`. The external field stays zero.
+
+```lean
+import IsingGraphCovers.Paper04
+open IsingGraphCovers IsingGraphCovers.Tetrahedron
+
+#check Tetrahedron.main
+#check exact_coexistence
+#check structural_window
+#check sharp_windows
+#check global_zeros
+#check Jump.axis_limit
+#check Endpoint.localization
+#check Endpoint.reference_free
+#check Ensemble.SelectableInterval.strip
+#check Diamond.interval
+#check Diamond.zero_free
+#check Diamond.real_discs
+#check Diamond.nearest
+#check residual_bounds
+#check Law.triangle_bounds
+#check Endpoint.triangle_window
+#check Endpoint.correction_lower
+#check Endpoint.shift_exceeds_window
+#check FourFaces.finite_lower
+#check Law.interior_lower
+#check Inventory.Light.upper
+#check Inventory.Light.interior
+#check Endpoint.first_correction
+#check Diamond.prescription_limit
+#check Diamond.decomposition
+#check Diamond.untilted_sandwich
+#check Diamond.ratio_identity
+#check Diamond.completion_bound
+#check Diamond.critical_window
+#check Diamond.variational
+#check Diamond.concentration
+#check Diamond.selectable
+#check complete_iff_trivial
+#check Endpoint.unique
+#check Endpoint.equivalent
+#check Endpoint.logistic
+#check Endpoint.joint_window
+#check Endpoint.local_zeros
+#check Endpoint.no_extra_zeros
+#check Endpoint.rewiring
+#check Endpoint.slow_swaps
+#check macroscopic
+#check thresholds_chain
+#check Law.variational
+#check Law.sheet_window
+#check Jump.local_zeros
+#check unique_maximum
+#check response_analytic
+#check maximum_deriv
+#check stability
+#check Law.slow_mixture
+#check Law.slow_swaps
+#check Law.rewiring
+#check Heat.spin_mixing
+```
+
+### A. Leading pressure
+
+[macroscopic](IsingGraphCovers/Paper04/Macro.lean) proves both limits of
+the centered log moment divided by `M log M` for all `q = λ log M`,
+`λ ≥ 0`. They are `max(0, λ a₄ − 3)` for all covers and
+`max(0, λ a◇ − 2)` conditional on connectedness. The starting quantities
+are the spin sum on the lift and the variational Bethe pressure on the base.
+[Four stars](IsingGraphCovers/Paper04/Stars.lean) give the certificate
+needed for Part I. For the connected upper bound the
+[triangle union](IsingGraphCovers/Paper04/Union.lean) is built from
+isolated triangles and diamonds, keeping the exact even-subgraph sum.
+A [cyclic wiring](IsingGraphCovers/Paper04/Ring.lean) gives the matching
+lower bound. The weight comparisons include the ordering of the four
+thresholds. The finer growth below the macroscopic thresholds, component
+concentration and the finite classification of connected maximizers remain open
+in this formalization.
+
+### B. The window for all covers
+
+[Law and Jump](IsingGraphCovers/Paper04/All.lean) give the two speeds,
+the critical variational limit, and the coexistence root
+`log x = 3(x − 1)` in `(0, 1/3)`. The index is `n = M − 1`.
+[Exact](IsingGraphCovers/Paper04/Exact.lean) specifies a center `q°` by
+requiring the probability that **every component is a tetrahedron** to
+equal one half for each `M ≥ 2`. This event is equivalent to obtaining
+the identity wiring after relabelling each fibre. The finite center exists,
+is positive and is unique at every such size.
+
+[Endpoint.equivalent](IsingGraphCovers/Paper04/Median.lean) proves that
+`M (q° − p)` tends to zero for the median `p` of any fixed interior
+pressure cut. In particular `q° = (3 log M + log(x(1−x)²))/a₄ + o(1)`.
+The key estimate concerns the number `h` of residual sheets.
+[Layers](IsingGraphCovers/Paper04/Layers.lean) computes its exact
+probabilities. [Ratio](IsingGraphCovers/Paper04/Ratio.lean) bounds each
+positive layer by `[C (h/M)^(1/8)]^h` throughout the window.
+[Thin](IsingGraphCovers/Paper04/Thin.lean) excludes a nonempty remainder
+of at most a sufficiently small fixed fraction of all sheets.
+
+[ExactWindow](IsingGraphCovers/Paper04/ExactWindow.lean) gives the
+logistic probability of the all-tetrahedral event and the joint limit of
+normalized excess pressure and tetrahedral sheet fraction for
+`M (q − q°) → s` finite. The atoms are `(x,x)` and `(1,1)` with odds
+`exp(s a₄(1−x))` in favor of the latter.
+[Wings](IsingGraphCovers/Paper04/Wings.lean) gives the conditional
+interior limit at finite offsets and the endpoint probabilities at both
+infinite offsets. [ExactZeros](IsingGraphCovers/Paper04/ExactZeros.lean)
+proves local uniqueness and simplicity of the complex order zeros at
+each limiting lattice point in the coordinate `M (q − q°)`. Compact
+sets disjoint from the lattice are eventually zero-free.
+The limiting nearest height times `M` is `π/(a₄(1−x))` by `Jump.nearest`
+and Part I. [MedianStrip](IsingGraphCovers/Paper04/MedianStrip.lean)
+transfers Part I's localization to the exact median. For every fixed
+`A > 0`, every zero with `M |Im q| ≤ A` satisfies `M |Re q − q°| ≤ C(A)`
+for all sufficiently large sizes. The disc of radius `A/M` about the
+uncorrected center `r` is eventually zero-free.
+
+[Structural window](IsingGraphCovers/Paper04/Main.lean) adds the actual
+number `T` of three-edge circuits to the joint limit, under the same
+small-coupling assumption. [TriangleGain](IsingGraphCovers/Paper04/TriangleGain.lean)
+packs the extra triangles one base face at a time. If `l` sheets are
+tetrahedral, then `0 ≤ a△(T−4l) ≤ 4(U−a₄l)`. Thus for finite `s`,
+[TriangleWindow](IsingGraphCovers/Paper04/TriangleWindow.lean) gives atoms
+`((x,x),4x)` and `((1,1),4)` for normalized excess pressure, tetrahedral
+sheet fraction and `T/M`. The external-field zero measure is outside this proof.
+
+Write `a = 3a△/a₄`, `r = 3 log(M)/a₄ + y_c` and
+`C = 4 exp(a△ y_c)/(a₄(1−x))`. [WindowSeparation](IsingGraphCovers/Paper04/WindowSeparation.lean)
+proves that `M(q°−r)/M^a` eventually exceeds every number below `C`.
+In particular `M(q°−r) → +∞` and the probability of the all-tetrahedral
+event at `r` tends to zero.
+
+[FourCount](IsingGraphCovers/Paper04/FourCount.lean) prescribes `k` triangles
+of each face type in a residual cover with `h` sheets. With the star edges
+aligned, the three chord permutations can be completed in succession,
+avoiding two forbidden targets at each free position. All four sets of
+triangle labels can be recovered. This bounds the ordering multiplicity by
+`(k!)⁴`. For `k = floor(exp(a△ q)) ≥ 1` and `6k+5 ≤ h`, the resulting bound is
+`log R_h(q) ≥ 4k + 6k log(1−6k/h) − 4 − 16 log h`, where `R_h` includes
+the indicator of no one-sheet components.
+[FaceLimit](IsingGraphCovers/Paper04/FaceLimit.lean) transfers it to the
+rounded interior layer.
+
+**First correction.** [SharpWindows](IsingGraphCovers/Paper04/SharpWindows.lean)
+proves `M(q°−r)/M^a → C` for all sufficiently small positive couplings.
+For `h/M → 1−x` and `q−r → 0`, the residual estimate is
+`log R_h(q)/exp(a△ q) → 4`.
+[InteriorUpper](IsingGraphCovers/Paper04/InteriorUpper.lean) gives the
+upper bound even when only `h → ∞` and `q/log h → 3/a₄` are specified.
+
+The proof covers the triangle union by isolated triangles and diamonds.
+For any fixed `u > 1`, [Sparse](IsingGraphCovers/Paper04/Sparse.lean)
+handles configurations with more than `(1−1/u) h` pieces by increasing
+the order by one and using the Part I residual bound. For the remaining
+configurations, each prescribed pair costs at most a factor `u/h` in
+the counting upper bound. [CatalogueSum](IsingGraphCovers/Paper04/CatalogueSum.lean)
+sums the individual activities to `4u³ exp(a△ q) + 6u⁵ exp(a◇ q)/h`.
+[Light](IsingGraphCovers/Paper04/Light.lean) bounds the additional
+logarithmic cost of longer circuits by `O(h^(7/10))` on an interval where
+`a > 7/10`. Only the triangle term survives on the leading scale.
+Taking `u` arbitrarily close to one gives the coefficient four.
+
+### C. The connected variational problem
+
+[Response](IsingGraphCovers/Paper04/Response.lean) proves strict concavity
+of the score on the closed density interval. With `c = a◇ y`, its unique
+maximizer is `6p/(1+5p)`, where `p = exp(c)(1−p)⁴(1+5p)²` and `0 < p < 1`.
+The response is analytic, strictly increasing and onto `(0,1)`.
+[Envelope](IsingGraphCovers/Paper04/Envelope.lean) proves that it is the
+derivative of the optimized value in `c` and that near-maximizers converge
+for converging offsets.
+
+[DiamondCount](IsingGraphCovers/Paper04/DiamondCount.lean) gives a uniform
+logarithmic error bound on the six-colour factorial expression.
+[Colours](IsingGraphCovers/Paper04/Colours.lean) optimizes the colour split.
+[DiamondLimit](IsingGraphCovers/Paper04/DiamondLimit.lean) proves the
+variational limit for this factorial sum, including all boundary types.
+[DiamondCells](IsingGraphCovers/Paper04/DiamondCells.lean) partitions the
+true connected Ising moment by the six counts of diamonds.
+
+**Finite counts.** For colour counts `d`, let `h = M−∑ dᵢ` and let `W`
+be the factorial prescription weight. Write `ρ(q)` for the connected
+expectation of `exp(q(U−a◇∑ dᵢ))` restricted to this cell, divided by `W`.
+[CompletionBound](IsingGraphCovers/Paper04/CompletionBound.lean) proves
+`h³/M⁶ ≤ ρ(0) ≤ M` for every profile with `h ≥ 2`.
+[SeedCount](IsingGraphCovers/Paper04/SeedCount.lean) starts with three
+cyclic permutations on the chords. [InsertionCount](IsingGraphCovers/Paper04/InsertionCount.lean)
+inserts diamonds one at a time without creating any others. In the reverse
+direction, [Ordering](IsingGraphCovers/Paper04/Ordering.lean) counts each
+ordering of the marked copies. [CompletionMean](IsingGraphCovers/Paper04/CompletionMean.lean)
+expresses `ρ(q)` exactly as the residual moment at a single fixed placement
+divided by the probability of connectedness. The free pairs are matched
+independently in the six colours. The moment retains the indicator of
+connectedness and absence of extra diamonds.
+
+**Connected limit.** [TiltedUpper](IsingGraphCovers/Paper04/TiltedUpper.lean)
+proves a uniform subexponential bound on `ρ(θ log M)` for some
+`2/a◇ < θ < 1/a△`. The [conditional counting argument](IsingGraphCovers/Paper04/ConditionalCode.lean)
+permutes only hidden matches that preserve the prescribed edges.
+[Frozen](IsingGraphCovers/Paper04/Frozen.lean) excludes any further diamond
+on the event being counted. [OutsideCost](IsingGraphCovers/Paper04/OutsideCost.lean)
+charges each additional triangle to one recoverable edge, with cost
+`a△ < a◇/2`, and controls longer circuits by short detours and a geometric tail.
+
+[ConnectedWindow](IsingGraphCovers/Paper04/ConnectedWindow.lean)
+gives the pressure limit for `q = (2/a◇) log M + y_M`, `y_M → y`.
+[ConnectedSelection](IsingGraphCovers/Paper04/ConnectedSelection.lean)
+proves joint concentration of the diamond fraction and the excess
+pressure in diamond units, and selection of every interior density.
+`Diamond.critical_window` combines these results for all sufficiently small
+positive couplings. The local limit and the two-term count at prescribed
+pressure are outside this proof.
+
+[PressureGrid](IsingGraphCovers/Paper04/PressureGrid.lean) shows why
+selection of all interior pressures suffices. For a pressure law supported
+asymptotically in an interval, choose tilts concentrating at the points
+of a finite mesh in its interior. Monotonicity of upper tails then
+confines the pressure at *every* real tilt to a short interval up to a
+uniformly small exceptional probability. Part I's arc bound excludes
+complex zeros throughout each fixed strip `M |Im q| ≤ A` for large `M`.
+
+[ConnectedStrip](IsingGraphCovers/Paper04/ConnectedStrip.lean) verifies
+the support bound by the connected capacity estimate and applies this
+argument to `[pB, pB + a◇]`. Thus `M` times the distance to the real
+axis tends to infinity. [AxisDistance](IsingGraphCovers/Paper04/AxisDistance.lean)
+takes the infimum in the extended nonnegative reals, so the distance is
+infinite whenever the zero set is empty.
+
+### D. Slow rewiring and fast spins
+
+[Main](IsingGraphCovers/Paper04/Main.lean) combines the two dynamics at
+the same coupling. [Rewiring](IsingGraphCovers/Paper04/Rewiring.lean)
+uses an explicit Metropolis kernel on labelled covers. More generally,
+[Law.slow_mixture](IsingGraphCovers/Paper04/Mixture.lean) permits auxiliary
+states, nonreversible transitions and arbitrary probability mixtures of real
+orders. Subexponential mass on both sides of one interior cut and uniformly
+vanishing changes in normalized pressure give the maximum gap to the
+concave majorant as a lower exponent. [Slow](IsingGraphCovers/Paper04/Slow.lean)
+excludes every integer time up to `exp(b M)` for each strictly smaller
+exponent `b` and all sufficiently large sizes.
+
+[Swaps](IsingGraphCovers/Paper04/Swaps.lean) treats subexponentially many
+independent replicas with arbitrary permutations and uniformly small changes
+after matching. The proof uses the parity of the number above the cut.
+[ExactDynamics](IsingGraphCovers/Paper04/ExactDynamics.lean) proves the
+maximum barrier bound for Metropolis rewiring at `q°` and for swaps with
+one replica at `q°`.
+[Heat.spin_mixing](IsingGraphCovers/Paper04/Influence.lean) bounds worst-case
+total variation by one quarter after at least
+`4 M log(16 M)/(1−3 tanh J)` single-site updates on **every** wiring,
+for `J ≥ 0` and `3 tanh J < 1`. Both dynamics use the same finite-kernel
+definition of total variation. Theorem E and Appendix B are outside the
+scope of this formalization.
+
 ## Adding later parts
 
 Keep reusable definitions in `IsingGraphCovers/Common/`. Give each new part
-its own directory and entry module, for example `IsingGraphCovers/Paper04.lean`.
+its own directory and entry module, for example `IsingGraphCovers/Paper05.lean`.
 Import Common or the individual modules needed. Common must not import a part.
 Export the entry module from `IsingGraphCovers.lean` and add an `import all`
 for each new proof module in [Audit.lean](Audit.lean) to include private helpers.

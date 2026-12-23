@@ -167,6 +167,96 @@ import all IsingGraphCovers.Paper03.Switch
 import all IsingGraphCovers.Paper03.TestLimits
 import all IsingGraphCovers.Paper03.Types
 import all IsingGraphCovers.Paper03.Weak
+import all IsingGraphCovers.Paper04.All
+import all IsingGraphCovers.Paper04.Avoidance
+import all IsingGraphCovers.Paper04.AxisDistance
+import all IsingGraphCovers.Paper04.Barrier
+import all IsingGraphCovers.Paper04.Blocks
+import all IsingGraphCovers.Paper04.Catalogue
+import all IsingGraphCovers.Paper04.CatalogueSum
+import all IsingGraphCovers.Paper04.Chain
+import all IsingGraphCovers.Paper04.Colours
+import all IsingGraphCovers.Paper04.CompletionBound
+import all IsingGraphCovers.Paper04.CompletionMean
+import all IsingGraphCovers.Paper04.ConditionalCode
+import all IsingGraphCovers.Paper04.ConditionalMoment
+import all IsingGraphCovers.Paper04.ConnectedSelection
+import all IsingGraphCovers.Paper04.ConnectedStrip
+import all IsingGraphCovers.Paper04.ConnectedTails
+import all IsingGraphCovers.Paper04.ConnectedWindow
+import all IsingGraphCovers.Paper04.DiamondCells
+import all IsingGraphCovers.Paper04.DiamondCount
+import all IsingGraphCovers.Paper04.DiamondGrid
+import all IsingGraphCovers.Paper04.DiamondLimit
+import all IsingGraphCovers.Paper04.Endpoint
+import all IsingGraphCovers.Paper04.Envelope
+import all IsingGraphCovers.Paper04.Exact
+import all IsingGraphCovers.Paper04.ExactDynamics
+import all IsingGraphCovers.Paper04.ExactWindow
+import all IsingGraphCovers.Paper04.ExactZeros
+import all IsingGraphCovers.Paper04.FaceLimit
+import all IsingGraphCovers.Paper04.FaceOrders
+import all IsingGraphCovers.Paper04.FacePacking
+import all IsingGraphCovers.Paper04.FirstCorrection
+import all IsingGraphCovers.Paper04.FixedTrial
+import all IsingGraphCovers.Paper04.FourCount
+import all IsingGraphCovers.Paper04.Frozen
+import all IsingGraphCovers.Paper04.GlobalZeros
+import all IsingGraphCovers.Paper04.Heat
+import all IsingGraphCovers.Paper04.Influence
+import all IsingGraphCovers.Paper04.InsertionCount
+import all IsingGraphCovers.Paper04.InteriorBound
+import all IsingGraphCovers.Paper04.InteriorLayer
+import all IsingGraphCovers.Paper04.InteriorUpper
+import all IsingGraphCovers.Paper04.LayerEntropy
+import all IsingGraphCovers.Paper04.LayerRounding
+import all IsingGraphCovers.Paper04.Layers
+import all IsingGraphCovers.Paper04.Light
+import all IsingGraphCovers.Paper04.Macro
+import all IsingGraphCovers.Paper04.Main
+import all IsingGraphCovers.Paper04.Matchings
+import all IsingGraphCovers.Paper04.Median
+import all IsingGraphCovers.Paper04.MedianStrip
+import all IsingGraphCovers.Paper04.Mixing
+import all IsingGraphCovers.Paper04.Mixture
+import all IsingGraphCovers.Paper04.Ordering
+import all IsingGraphCovers.Paper04.OutsideCost
+import all IsingGraphCovers.Paper04.Packing
+import all IsingGraphCovers.Paper04.Patterns
+import all IsingGraphCovers.Paper04.PermitCount
+import all IsingGraphCovers.Paper04.Pieces
+import all IsingGraphCovers.Paper04.Prescription
+import all IsingGraphCovers.Paper04.PressureGrid
+import all IsingGraphCovers.Paper04.ProfileFloor
+import all IsingGraphCovers.Paper04.Ratio
+import all IsingGraphCovers.Paper04.RecoverFaces
+import all IsingGraphCovers.Paper04.Replicas
+import all IsingGraphCovers.Paper04.ResidualCorrection
+import all IsingGraphCovers.Paper04.ResidualFloor
+import all IsingGraphCovers.Paper04.Response
+import all IsingGraphCovers.Paper04.Restricted
+import all IsingGraphCovers.Paper04.Rewiring
+import all IsingGraphCovers.Paper04.Ring
+import all IsingGraphCovers.Paper04.SeedCount
+import all IsingGraphCovers.Paper04.SharpWindows
+import all IsingGraphCovers.Paper04.Sheets
+import all IsingGraphCovers.Paper04.Slow
+import all IsingGraphCovers.Paper04.Sparse
+import all IsingGraphCovers.Paper04.Splice
+import all IsingGraphCovers.Paper04.SpliceProfile
+import all IsingGraphCovers.Paper04.Stars
+import all IsingGraphCovers.Paper04.Swaps
+import all IsingGraphCovers.Paper04.Tetrahedron
+import all IsingGraphCovers.Paper04.Thin
+import all IsingGraphCovers.Paper04.Thresholds
+import all IsingGraphCovers.Paper04.TiltedUpper
+import all IsingGraphCovers.Paper04.TriangleFibres
+import all IsingGraphCovers.Paper04.TriangleGain
+import all IsingGraphCovers.Paper04.TriangleScale
+import all IsingGraphCovers.Paper04.TriangleWindow
+import all IsingGraphCovers.Paper04.Union
+import all IsingGraphCovers.Paper04.WindowSeparation
+import all IsingGraphCovers.Paper04.Wings
 import Lean.Util.CollectAxioms
 
 /-! Check transitive axiom dependencies of the entire series, including
@@ -285,3 +375,88 @@ example {m : ℕ} (w : Wiring (Fin 2) m) :
     Fintype.card (Cubic.Vertex m) = 104*m ∧ (Cubic.graph w).IsRegularOfDegree 3 := by
   classical
   exact ⟨by simp [Cubic.Vertex,Frames.Cells],Cubic.regular w⟩
+
+-- Both time scales at the same coupling, with the wiring kernel specified.
+open Tetrahedron in
+example : ∃ j > (0:ℝ), ∀ J ∈ Set.Ioc (0:ℝ) j, FastSpins J ∧
+    ∃ q : ℕ → ℝ, ∃ b > (0:ℝ), Slow (moves J q) (μ J q) b := by
+  obtain ⟨j,hj,h⟩ := Tetrahedron.main
+  refine ⟨j,hj,fun J hJ => ?_⟩
+  obtain ⟨_,_,_,fast,x,_,_,_,q,_,_,y,_,pos,_,slow⟩ := h J hJ
+  exact ⟨fast,q,barrier x y,pos,slow⟩
+
+open Tetrahedron in
+example (c : ℝ) : ∃ x ∈ Set.Ioo (0:ℝ) 1, HasDerivAt maximum x c ∧
+    ∀ y ∈ Set.Icc (0:ℝ) 1, y ≠ x → score c y < score c x :=
+  ⟨response c,response_mem c,maximum_deriv c,fun _ hy ne => unique_maximum c hy ne⟩
+
+-- The centering event uses every component, for every M at least two.
+open Tetrahedron Filter Ensemble in
+open scoped Topology in
+example : ∃ j > (0:ℝ), ∀ J ∈ Set.Ioc (0:ℝ) j,
+    ∃ x ∈ Set.Ioo (0:ℝ) (1/3), Real.log x = 3*(x-1) ∧
+    ∃ q : ℕ → ℝ, (∀ n, 1 ≤ n → (covers J n).eventMass (q n) (complete n) = 1/2) ∧
+      ∀ s : ℝ, Tendsto (fun n => (covers J n).eventMass (q n+s/size n) (complete n))
+        atTop (𝓝 (1/(1+Real.exp (-s*(gain J*(1-x)))))) := by
+  obtain ⟨j,hj,h⟩ := exact_coexistence
+  refine ⟨j,hj,fun J hJ => ?_⟩
+  obtain ⟨_,_,_,x,jump,q,hq,_,_,logistic,_⟩ := h J hJ
+  exact ⟨x,jump.small,jump.equation,q,hq,logistic⟩
+
+-- The reference order falls outside the window even without a sharp
+-- asymptotic expansion for the residual moment.
+open Tetrahedron Filter Ensemble in
+open scoped Topology in
+example : ∃ j > (0:ℝ), ∀ J ∈ Set.Ioc (0:ℝ) j, ∃ x, Jump J x ∧
+    ∃ q, Exact J q ∧ Tendsto (fun n => size n*(q n-reference J x n)) atTop atTop := by
+  obtain ⟨j,hj,h⟩ := structural_window
+  refine ⟨j,hj,fun J hJ => ?_⟩
+  obtain ⟨x,hx,q,hq,_,sep,_⟩ := h J hJ
+  exact ⟨x,hx,q,hq,sep⟩
+
+-- The lower coefficient and the untilted comparison require no residual estimates.
+open Tetrahedron Filter in
+example : ∃ j > (0:ℝ), ∀ J ∈ Set.Ioc (0:ℝ) j, ∃ x, Jump J x ∧
+    ∃ q, Exact J q ∧ ∀ z < coefficient J x, ∀ᶠ n in atTop, z < displacement J x q n := by
+  obtain ⟨j,hj,h⟩ := structural_window
+  refine ⟨j,hj,fun J hJ => ?_⟩
+  obtain ⟨x,hx,q,hq,lower,_⟩ := h J hJ
+  exact ⟨x,hx,q,hq,lower⟩
+
+open Tetrahedron Ensemble in
+example (J : ℝ) (n : ℕ) (d : Tetrahedron.E → ℕ) (h : Diamond.count d + 2 ≤ n+1) :
+    ((n+1-Diamond.count d:ℕ):ℝ)^3 / size n^6 ≤ Diamond.ratio J n 0 d ∧
+      Diamond.ratio J n 0 d ≤ size n :=
+  Diamond.untilted_sandwich J h
+
+-- Both windows start from the coupling alone. Check the actual median
+-- event and the normalization of the connected pressure.
+open Tetrahedron Filter Ensemble in
+open scoped Classical Topology in
+example : ∃ j > (0:ℝ), ∀ J ∈ Set.Ioc (0:ℝ) j,
+    (∃ x ∈ Set.Ioo (0:ℝ) (1/3), Real.log x = 3*(x-1) ∧
+      ∃ q : ℕ → ℝ, (∀ n, 1 ≤ n → (covers J n).eventMass (q n) (complete n) = 1/2) ∧
+      Tendsto (displacement J x q) atTop (𝓝 (coefficient J x))) ∧
+    (∀ y : ℝ, Tendsto (fun n => (Diamond.model J n).centered (P J)
+      (2/aDia (Real.tanh J)*Real.log (size n)+y)/size n)
+      atTop (𝓝 (maximum (aDia (Real.tanh J)*y)))) := by
+  obtain ⟨j,hj,h⟩ := sharp_windows
+  refine ⟨j,hj,fun J hJ => ?_⟩
+  obtain ⟨first,second,_⟩ := h J hJ
+  exact ⟨first,fun y => (second _ y tendsto_const_nhds).1⟩
+
+-- Both infima are over the whole real axis, with the empty infimum
+-- evaluated in the extended nonnegative reals.
+open Tetrahedron Filter Ensemble in
+open scoped Classical Topology in
+example : ∃ j > (0:ℝ), ∀ J ∈ Set.Ioc (0:ℝ) j,
+    ∃ x ∈ Set.Ioo (0:ℝ) (1/3), Real.log x = 3*(x-1) ∧
+      (∀ᶠ n in atTop, (covers J n).heights.Nonempty) ∧
+      Tendsto (fun n => ENNReal.ofReal (size n) * (covers J n).axisDistance)
+        atTop (𝓝 (ENNReal.ofReal (Real.pi/(aK4 (Real.tanh J)*(1-x))))) ∧
+      Tendsto (fun n => ENNReal.ofReal (size n) * (Diamond.model J n).axisDistance)
+        atTop (𝓝 ⊤) := by
+  obtain ⟨j,hj,on⟩ := global_zeros
+  refine ⟨j,hj,fun J hJ => ?_⟩
+  obtain ⟨x,hx,root,_,_,ne,all,con,_⟩ := on J hJ
+  exact ⟨x,hx,root,ne,all,con⟩
