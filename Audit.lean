@@ -143,6 +143,30 @@ import all IsingGraphCovers.Paper02.Triangles
 import all IsingGraphCovers.Paper02.TwoChords
 import all IsingGraphCovers.Paper02.TwoPeaks
 import all IsingGraphCovers.Paper02.WeightedInputs
+import all IsingGraphCovers.Paper03.CircleTheorem
+import all IsingGraphCovers.Paper03.Components
+import all IsingGraphCovers.Paper03.Cover
+import all IsingGraphCovers.Paper03.Cubic
+import all IsingGraphCovers.Paper03.CubicCount
+import all IsingGraphCovers.Paper03.Disk
+import all IsingGraphCovers.Paper03.ExactCodes
+import all IsingGraphCovers.Paper03.Exponents
+import all IsingGraphCovers.Paper03.FixedPoints
+import all IsingGraphCovers.Paper03.Frames
+import all IsingGraphCovers.Paper03.LeeYang
+import all IsingGraphCovers.Paper03.Mixture
+import all IsingGraphCovers.Paper03.Pair
+import all IsingGraphCovers.Paper03.Penalty
+import all IsingGraphCovers.Paper03.Potentials
+import all IsingGraphCovers.Paper03.Pressure
+import all IsingGraphCovers.Paper03.Profiles
+import all IsingGraphCovers.Paper03.RankOne
+import all IsingGraphCovers.Paper03.Reading
+import all IsingGraphCovers.Paper03.Splice
+import all IsingGraphCovers.Paper03.Switch
+import all IsingGraphCovers.Paper03.TestLimits
+import all IsingGraphCovers.Paper03.Types
+import all IsingGraphCovers.Paper03.Weak
 import Lean.Util.CollectAxioms
 
 /-! Check transitive axiom dependencies of the entire series, including
@@ -245,3 +269,19 @@ example {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
         ∃ (m : ℕ) (w : Wiring E m), (G.lift w).support.Connected ∧
           (G.cycleRank-1)*(m:ℝ)+1 < Orbits.sigma G J 0 p * G.gain J 0 p w :=
   Orbits.warm_witness hc hr
+
+-- No circle or connected-cover convergence hypothesis.
+open scoped Classical in
+example {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
+    {G : Graph V E} (hc : G.support.Connected) (hr : G.cycleRank = 1)
+    (J : E → ℝ) (hJ : ∀ e, 0 ≤ J e) :
+    ∃ (T : Faces.RootedTree G) (b : C(ℂ,ℝ) → ℝ),
+      Cycles.LDP (Cycles.mixture (Cycles.tests T J Cycles.continuousTests) b) := by
+  obtain ⟨T,b,_,law,_⟩ := Cycles.main J hc hr hJ
+  exact ⟨T,b,law⟩
+
+open scoped Classical in
+example {m : ℕ} (w : Wiring (Fin 2) m) :
+    Fintype.card (Cubic.Vertex m) = 104*m ∧ (Cubic.graph w).IsRegularOfDegree 3 := by
+  classical
+  exact ⟨by simp [Cubic.Vertex,Frames.Cells],Cubic.regular w⟩

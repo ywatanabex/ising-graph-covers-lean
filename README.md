@@ -6,6 +6,7 @@ Selected Lean proofs for the series. Each tag includes the earlier parts.
 | --- | --- | --- |
 | I | Two Entropy Scales and Phase Coexistence in Ising-Weighted Graph Covers | [v1.0.0](https://github.com/ywatanabex/ising-graph-covers-lean/tree/v1.0.0) |
 | II | Cycles, Surfaces, and Phase Diagrams of Ising-Weighted Graph Covers | [v1.1.0](https://github.com/ywatanabex/ising-graph-covers-lean/tree/v1.1.0) |
+| III | Equivalent Large Deviation Problems for Lee–Yang Zeros and Local Statistics of Random Cubic Graphs | [v1.2.0](https://github.com/ywatanabex/ising-graph-covers-lean/tree/v1.2.0) |
 
 Both Lean and Mathlib are pinned to **v4.37.0**. The lockfile records the resolved commits.
 
@@ -448,10 +449,116 @@ independently proves that the number of commuting permutation pairs is
 M! times the number of partitions of M. The full surface counts and the
 derivation of the Laplace principles are not included.
 
+## Part III
+
+[Part III](IsingGraphCovers/Paper03.lean) formalizes the rank-one large
+deviation principle and selected arguments for the equivalences.
+
+```lean
+import IsingGraphCovers.Paper03
+open IsingGraphCovers
+
+#check Disk.lee_yang
+#check Cycles.main
+#check Reading.coefficient_from_chords
+#check Reading.decode
+#check Reading.reading_limit
+#check PairCode.joint
+#check PairCode.exact_pairs
+#check Colour.with_remainder
+#check Cubic.regular
+#check Cubic.count
+#check Coding.colours
+#check Coding.cubic
+```
+
+### A. Rank one
+
+[Cycles.main](IsingGraphCovers/Paper03/Weak.lean) starts from a connected
+finite base of cycle rank one and nonnegative couplings. It proves convergence
+of the connected cyclic statistics, the large deviation bounds, and an exact
+probability identity for the original uniform labelled wirings at each positive
+size. No zero-location or convergence premise is needed.
+
+* [Disk.lee_yang](IsingGraphCovers/Paper03/CircleTheorem.lean) proves
+  the circle theorem. Scaling both endpoints by the same variable gives a
+  quadratic. Adding a ferromagnetic edge damps its middle coefficient.
+  [Disk.damp](IsingGraphCovers/Paper03/Disk.lean) proves the required
+  nonvanishing, and spin reversal handles the exterior.
+* [Cycles.factor](IsingGraphCovers/Paper03/Components.lean) factors the
+  activity polynomial by the complete cycle type, including fixed points.
+  [Cycles.wiring_probability](IsingGraphCovers/Paper03/Cover.lean)
+  removes the tree variables and counts roots with multiplicity.
+* [Cycles.almost_additive](IsingGraphCovers/Paper03/Splice.lean) splits a
+  cycle by switching two images. This proves convergence of the real
+  [logarithmic potentials](IsingGraphCovers/Paper03/Potentials.lean).
+  The [moment argument](IsingGraphCovers/Paper03/TestLimits.lean) and
+  conjugation symmetry give convergence for all continuous real tests.
+* [Cycles.exact_count and uniform_error](IsingGraphCovers/Paper03/Types.lean)
+  give the exact class size and a uniform error at most `4n` when replacing
+  minus the log probability by the number of cycles times `log n`.
+  [Cycles.recovery](IsingGraphCovers/Paper03/Profiles.lean) rounds the
+  target profile along all sizes, using at most one extra cycle.
+
+The topology is the product of the real coordinates indexed by continuous
+tests on the complex plane. On the common compact support this represents
+weak convergence. The limit is specified by its test values. The library
+does not construct a separate Borel measure object or identify it with the
+universal tree by a second construction. In [Cycles.LDP](IsingGraphCovers/Paper03/RankOne.lean)
+the good rate is specified by compact sublevels and attained fibre minima.
+The variable `y j` counts cycles of length `j` per sheet, so the paper's
+sheet fraction is `x j = j * y j`. The cost is the sum of `y j`.
+Missing sheet mass receives the limiting test values. The open and closed
+bounds use positive exponential slack at speed `log (n!)`, including events
+of probability zero. The additional transfer-matrix replica formula of
+Theorem 8.1 is outside this statement.
+
+### B. Reading fixed points and encoding tuples
+
+[Reading.interpolation](IsingGraphCovers/Paper03/Reading.lean) evaluates
+the multilinear replica sum at every natural number of replicas. The
+polynomial is unique. Its linear coefficient selects connected spanning
+subgraphs. [Reading.coefficient_from_chords](IsingGraphCovers/Paper03/FixedPoints.lean)
+gives (4.2) in these coordinates using the exact bijection between sections
+and joint chord fixed points. For the paper use the vertex prefactor and
+edge excess from (4.2). `Reading.decode` inverts the subset measurements
+once the intact and cut loop weights have been supplied.
+[Reading.reading_limit](IsingGraphCovers/Paper03/Penalty.lean) proves
+(4.1) given a defect-free extension, the linear observable bound and
+the polynomial-in-size fibre bounds. The identification with the formal
+logarithm, the simplicial construction and these geometric bounds remain
+outside the formalization.
+
+[PairCode.starts, word and joint](IsingGraphCovers/Paper03/Pair.lean)
+recover the starts, signed words and joint fixed-point counts.
+[Frames.count](IsingGraphCovers/Paper03/Frames.lean) and
+[PairCode.exact_pairs](IsingGraphCovers/Paper03/ExactCodes.lean)
+give the exact labelled multiplicity, including the factor of `m!` from
+block numbering. These are the exact-code steps of Proposition 4.4.
+
+### D(ii–iii). Exact codes
+
+[Colour.with_remainder](IsingGraphCovers/Paper03/ExactCodes.lean)
+counts three-layer codes with a remainder. [Cubic.regular](IsingGraphCovers/Paper03/Cubic.lean)
+checks the 104-position template and proves simplicity and degree three
+for every input pair. [Cubic.count](IsingGraphCovers/Paper03/CubicCount.lean)
+bounds the count of uncoloured labelled images on `n = 104m` vertices
+between `|S| n! / (m! 104^n)` and `|S| n! / m!` for a relabelling-invariant
+input set. Auxiliary position marks recover the layout and can be
+forgotten at a cost of at most `104^n`.
+
+[Coding.pair, colours and cubic](IsingGraphCovers/Paper03/Exponents.lean)
+transfer convergence of normalized log counts in both directions along
+any subsequence, for eventually nonempty invariant input sets. The colour
+and cubic exponents transform as `2/3 + h/3` and `1 + (h-1)/104`.
+These results concern images of exact codes. Passing to neighbourhoods of
+local laws also needs decoding and repair of approximate codes. The full
+four-way equivalence in B, Theorem C and the other parts of D are not claimed.
+
 ## Adding later parts
 
 Keep reusable definitions in `IsingGraphCovers/Common/`. Give each new part
-its own directory and entry module, for example `IsingGraphCovers/Paper03.lean`.
+its own directory and entry module, for example `IsingGraphCovers/Paper04.lean`.
 Import Common or the individual modules needed. Common must not import a part.
 Export the entry module from `IsingGraphCovers.lean` and add an `import all`
 for each new proof module in [Audit.lean](Audit.lean) to include private helpers.
