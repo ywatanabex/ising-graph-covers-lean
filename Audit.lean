@@ -311,6 +311,14 @@ import all IsingGraphCovers.Paper07.StrongField
 import all IsingGraphCovers.Paper07.TheoremA
 import all IsingGraphCovers.Paper07.Weak
 import all IsingGraphCovers.Paper07.Window
+import all IsingGraphCovers.Paper08.Approximate
+import all IsingGraphCovers.Paper08.Compression
+import all IsingGraphCovers.Paper08.Majority
+import all IsingGraphCovers.Paper08.Presentation
+import all IsingGraphCovers.Paper08.Repair
+import all IsingGraphCovers.Paper08.Selection
+import all IsingGraphCovers.Paper08.Stabilize
+import all IsingGraphCovers.Paper08.Swap
 import Lean.Util.CollectAxioms
 
 /-! Check transitive axiom dependencies of the entire series, including

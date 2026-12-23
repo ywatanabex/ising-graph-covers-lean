@@ -11,6 +11,7 @@ Selected Lean proofs for the series. Each tag includes the earlier parts.
 | V | Critical Zeros of Ising Antiferromagnets on Random Lifts with the Same Limiting Pressure | [v1.4.0](https://github.com/ywatanabex/ising-graph-covers-lean/tree/v1.4.0) |
 | VI | How Lee–Yang Zeros Fluctuate and Respond to a Single Switch in Random Lifts | [v1.5.0](https://github.com/ywatanabex/ising-graph-covers-lean/tree/v1.5.0) |
 | VII | Counting Belief Propagation Fixed Points on Ising-Weighted Graph Covers | [v1.6.0](https://github.com/ywatanabex/ising-graph-covers-lean/tree/v1.6.0) |
+| VIII | Thompson's Group V as a Phase of Ising-Weighted Graph Covers | [v1.7.0](https://github.com/ywatanabex/ising-graph-covers-lean/tree/v1.7.0) |
 
 Both Lean and Mathlib are pinned to **v4.37.0**. The lockfile records the resolved commits.
 
@@ -1123,10 +1124,86 @@ and base weights from two Fourier coefficients under the separation
 hypotheses of Theorem E. The finite-cover identity in Lemma 5.9 and
 the probabilistic limits of Theorems B–E are outside this release.
 
+## Part VIII
+
+**Thompson's Group V as a Phase of Ising-Weighted Graph Covers**
+
+[Paper08](IsingGraphCovers/Paper08.lean) covers two steps in the argument.
+The first turns approximate relations into bounds on fixed points. The
+second identifies the maximizing laws from pressure and counting bounds.
+They have separate inputs.
+
+```lean
+import IsingGraphCovers.Paper08
+open IsingGraphCovers IsingGraphCovers.PaperVIII
+
+#check Repair.repair
+#check Stabilize.repair_near
+#check Approximate.card_twisted_fixed
+#check trivial_of_simple
+#check wiring_cost
+#check proposition58
+#check wiring_swap
+#check nonfree_linear
+#check Laws.theoremC
+#check Laws.crossing_weight
+```
+
+### Lemma 5.6 and Proposition 5.7. Repair
+
+[Repair](IsingGraphCovers/Paper08/Repair.lean) completes a partial
+injection equivariantly. [Majority](IsingGraphCovers/Paper08/Majority.lean)
+uses this completion to repair a permutation by majority vote.
+[Stabilize](IsingGraphCovers/Paper08/Stabilize.lean) bounds the number of
+changes given a nearby exact action. It also constructs an elementary
+stabilization with a constant that depends on the group order. The
+uniform stability theorem of Becker and Chapman remains an input.
+
+### Propositions 5.8 and 5.9. Orbit contraction and the partial swap
+
+[Presentation](IsingGraphCovers/Paper08/Presentation.lean) proves that
+every finite action of an infinite simple presented group is trivial.
+It identifies the cost `H = D + f` with the number of relator violations
+plus the number of common fixed points of the wiring. Relations are
+counted with multiplicity and words are read in walking order.
+
+[Compression](IsingGraphCovers/Paper08/Compression.lean) splits a tuple
+commuting with a finite group K into its actions on free and non-free
+orbits. For a repaired tuple B with H(B) ≤ P H(T), `proposition58` gives
+`|K| H(free) + H(non-free) ≤ P H(T)`.
+[Approximate](IsingGraphCovers/Paper08/Approximate.lean) counts preserved
+orbits by averaging fixed points, including orbits with stabilizers.
+
+[Swap](IsingGraphCovers/Paper08/Swap.lean) defines `SwapInput`. It records
+a repair with contracting cost, fixed-point comparisons from conjugacy,
+and an estimate from Lemma 5.5, all uniform in the size of the tuple.
+Under these inputs `wiring_swap` bounds the fixed-point count of the
+distinguished generator by f + 4 C D. The proof uses induction on H and
+removes common fixed points. `nonfree_linear` bounds the number of points
+in non-free orbits given the further fixed-point comparison at that scale.
+
+### Theorem C(a,b). Selection of the regular law
+
+[Selection](IsingGraphCovers/Paper08/Selection.lean) works with an abstract
+space of admissible laws. `Laws` specifies the regular and trivial laws,
+the pressure and counting inequalities, a competitor of exponent above
+one, and the bounds for splitting and mixing laws. `Laws.theoremC`
+orders the two thresholds and identifies the maximizers. The regular
+law remains optimal above entry for connected covers. For all covers it
+is uniquely optimal in the open interval. At the exit the maximizers are
+exactly the mixtures of the regular and trivial laws, with unique mixing
+weight by `Laws.crossing_weight`. Above the exit only the trivial law
+maximizes.
+
+The formalization assumes the infinite simplicity of the presented group
+and, for selection, the admissibility of the regular law. Soficity of V,
+the bounds for general words and tuple counts in Theorem A, the pressure
+expansion and Theorem C(c,d) are outside its scope.
+
 ## Adding later parts
 
 Keep reusable definitions in `IsingGraphCovers/Common/`. Give each new part
-its own directory and entry module, for example `IsingGraphCovers/Paper08.lean`.
+its own directory and entry module, for example `IsingGraphCovers/Paper09.lean`.
 Import Common or the individual modules needed. Common must not import a part.
 Export the entry module from `IsingGraphCovers.lean` and add an `import all`
 for each new proof module in [Audit.lean](Audit.lean) to include private helpers.
