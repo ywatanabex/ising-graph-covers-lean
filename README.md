@@ -10,6 +10,7 @@ Selected Lean proofs for the series. Each tag includes the earlier parts.
 | IV | Structural Transitions and Slow Rewiring in Ising-Weighted Graph Covers | [v1.3.0](https://github.com/ywatanabex/ising-graph-covers-lean/tree/v1.3.0) |
 | V | Critical Zeros of Ising Antiferromagnets on Random Lifts with the Same Limiting Pressure | [v1.4.0](https://github.com/ywatanabex/ising-graph-covers-lean/tree/v1.4.0) |
 | VI | How Lee–Yang Zeros Fluctuate and Respond to a Single Switch in Random Lifts | [v1.5.0](https://github.com/ywatanabex/ising-graph-covers-lean/tree/v1.5.0) |
+| VII | Counting Belief Propagation Fixed Points on Ising-Weighted Graph Covers | [v1.6.0](https://github.com/ywatanabex/ising-graph-covers-lean/tree/v1.6.0) |
 
 Both Lean and Mathlib are pinned to **v4.37.0**. The lockfile records the resolved commits.
 
@@ -1017,10 +1018,115 @@ The uniform approximation of all ranks and the process coupling are inputs.
   sequence. The nonconvergence result for the one-switch laws also
   assumes uniqueness of the Lévy measure.
 
+## Part VII
+
+[Counting Belief Propagation Fixed Points on Ising-Weighted Graph Covers](IsingGraphCovers/Paper07.lean)
+
+The couplings that select a wiring can differ from those used to count
+belief propagation (BP) fixed points. Proposition 3.2 counts roots on **every**
+wiring. Theorem A uses the selection law to control the number of components
+and hence the exponential rate of this count.
+
+```lean
+import IsingGraphCovers.Paper07
+open IsingGraphCovers IsingGraphCovers.PaperVII
+
+#check Cycles.lemma29
+#check Cycles.factorial_window
+#check Eulerian.card_eulerian
+#check proposition32_weak
+#check proposition32_strong
+#check proposition32
+#check Principle.theoremA
+#check Principle.theoremA_small
+#check Principle.theoremA_finite
+#check Cluster.Z_eq_tuple_sum_graph
+#check Phases.recover
+#check Phases.affine_independent
+```
+
+### Lemma 2.9. The weighted permutation
+
+[Cycles](IsingGraphCovers/Paper07/Cycles.lean) groups permutations of
+`Fin M` by cycle type. Each cycle of length $j$ contributes
+$(1+p^j)^{a_M}$ with $0<p<1$. For eventually nonnegative $a_M$ with
+$a_M/\log M\to\lambda$, [CycleLaw](IsingGraphCovers/Paper07/CycleLaw.lean)
+proves that the log mean weight divided by $\log(M!)$ tends to
+$\max(\lambda\log(1+p)-1,0)$. Under the tilted law, the fixed-point
+fraction concentrates at $\min(1,(1+p)^{a_M}/M)$ and the number of
+nontrivial cycles divided by $M$ concentrates at zero. For each fixed
+$\varepsilon>0$, the probability of either deviation by at least
+$\varepsilon$ is eventually at most
+$\exp(-M\min(\varepsilon^2/2,\varepsilon)/2)$.
+
+[Window](IsingGraphCovers/Paper07/Window.lean) and
+[CycleBounds](IsingGraphCovers/Paper07/CycleBounds.lean) supply the
+finite estimates. In the factorial window, `Cycles.factorial_window`
+gives the limit $e^{-1}$ for both the fixed-point fraction and the total
+cycle count per sheet. This is a theorem on permutations. The reduction
+of the cover law to this model is outside the formalization.
+
+### Proposition 3.2. Real and positive roots
+
+[BP](IsingGraphCovers/Paper07/BP.lean) defines admissibility in ratio
+coordinates. Zero messages, poles and vanishing vertex normalizations
+are excluded. For a connected loopless base of cycle rank $r$, nonzero
+real couplings and any wiring with $M>0$, either test below suffices.
+
+* **(W)** [Spectral](IsingGraphCovers/Paper07/Spectral.lean) constructs
+  a strictly positive supersolution from the spectral radius bound on the
+  base. [Weak](IsingGraphCovers/Paper07/Weak.lean) transfers the contraction
+  to the lift for arbitrary fields.
+* **(S)** [StrongField](IsingGraphCovers/Paper07/StrongField.lean) uses
+  the derivative bound on the base and the field inequality at every
+  lifted vertex. The field signs can vary across sheets.
+
+Each Eulerian sign sector contains exactly one admissible real root.
+[Jacobian](IsingGraphCovers/Paper07/Jacobian.lean) proves nonsingularity
+for the rational equations and the equations with denominators cleared.
+[Eulerian](IsingGraphCovers/Paper07/Eulerian.lean) counts sectors even
+for disconnected lifts. Thus $N_+(H)=1$ and
+$M^{-1}\log_2 R(H)=r-1+c(H)/M$, where $c(H)$ counts components.
+
+### Theorem A. Consequences of the variational formula
+
+[PhaseCost](IsingGraphCovers/Paper07/PhaseCost.lean) specifies the
+variational formula, attainment, splitting and entropy hypotheses in
+`Principle`. [Concentration](IsingGraphCovers/Paper07/Concentration.lean)
+takes compactness, continuity of pressure, upper semicontinuity of entropy,
+a closed-set upper bound and a finite-type lower bound as inputs.
+`mass_eq_power` identifies the weights with $Z_H^q$ given the pressure
+identity. The graph-specific construction of the local laws, the counting
+estimates of Appendix A and the continuity and identification of the
+empirical observables remain inputs.
+
+At a positive differentiability point of $U$, write
+$b=\lambda U'(\lambda)-U(\lambda)$. On subsequences attaining the
+limiting upper exponent, [TheoremA](IsingGraphCovers/Paper07/TheoremA.lean)
+proves exponential concentration at speed $M\log M$ of $c(H)/M$ at
+$\max(b-r+1,0)$. Under (W) or (S), it applies Proposition 3.2 to obtain
+the real-root rate $\max(r-1,b)$.
+
+* If $b\le r-1$, the fraction of sheets in components of any fixed
+  bounded size tends to zero along those subsequences.
+* If $b>r-1$, the free exponent converges along the full sequence.
+  The proof produces a positive integer $d$ with $1/d=b-r+1$ and shows
+  that the fraction of sheets in $d$-sheet components concentrates at one.
+
+### Further finite identities
+
+[Cluster](IsingGraphCovers/Paper07/Cluster.lean) proves the finite tuple
+expansion of a polymer partition function and factorization for independent
+families. The connected-cluster argument for the logarithm remains external.
+[Phases](IsingGraphCovers/Paper07/Phases.lean) recovers the tree, chain
+and base weights from two Fourier coefficients under the separation
+hypotheses of Theorem E. The finite-cover identity in Lemma 5.9 and
+the probabilistic limits of Theorems B–E are outside this release.
+
 ## Adding later parts
 
 Keep reusable definitions in `IsingGraphCovers/Common/`. Give each new part
-its own directory and entry module, for example `IsingGraphCovers/Paper07.lean`.
+its own directory and entry module, for example `IsingGraphCovers/Paper08.lean`.
 Import Common or the individual modules needed. Common must not import a part.
 Export the entry module from `IsingGraphCovers.lean` and add an `import all`
 for each new proof module in [Audit.lean](Audit.lean) to include private helpers.

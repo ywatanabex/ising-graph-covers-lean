@@ -288,6 +288,29 @@ import all IsingGraphCovers.Paper06.Separation
 import all IsingGraphCovers.Paper06.Symmetry
 import all IsingGraphCovers.Paper06.Telescope
 import all IsingGraphCovers.Paper06.TwoCouplings
+import all IsingGraphCovers.Paper07.BP
+import all IsingGraphCovers.Paper07.Chart
+import all IsingGraphCovers.Paper07.Cluster
+import all IsingGraphCovers.Paper07.Concentration
+import all IsingGraphCovers.Paper07.Contraction
+import all IsingGraphCovers.Paper07.Core
+import all IsingGraphCovers.Paper07.Correspondence
+import all IsingGraphCovers.Paper07.Cover
+import all IsingGraphCovers.Paper07.CycleBounds
+import all IsingGraphCovers.Paper07.CycleLaw
+import all IsingGraphCovers.Paper07.Cycles
+import all IsingGraphCovers.Paper07.Eulerian
+import all IsingGraphCovers.Paper07.Jacobian
+import all IsingGraphCovers.Paper07.PhaseCost
+import all IsingGraphCovers.Paper07.Phases
+import all IsingGraphCovers.Paper07.Scalar
+import all IsingGraphCovers.Paper07.Sectors
+import all IsingGraphCovers.Paper07.Signs
+import all IsingGraphCovers.Paper07.Spectral
+import all IsingGraphCovers.Paper07.StrongField
+import all IsingGraphCovers.Paper07.TheoremA
+import all IsingGraphCovers.Paper07.Weak
+import all IsingGraphCovers.Paper07.Window
 import Lean.Util.CollectAxioms
 
 /-! Check transitive axiom dependencies of the entire series, including
