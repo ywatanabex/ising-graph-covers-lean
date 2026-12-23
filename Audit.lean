@@ -2,6 +2,7 @@ module
 import IsingGraphCovers
 import all IsingGraphCovers.Common.Graph
 import all IsingGraphCovers.Common.Ising
+import all IsingGraphCovers.Common.DoubleCover
 import all IsingGraphCovers.Common.Ensemble
 import all IsingGraphCovers.Common.Returns
 import all IsingGraphCovers.Common.Faces
@@ -257,6 +258,20 @@ import all IsingGraphCovers.Paper04.TriangleWindow
 import all IsingGraphCovers.Paper04.Union
 import all IsingGraphCovers.Paper04.WindowSeparation
 import all IsingGraphCovers.Paper04.Wings
+import all IsingGraphCovers.Paper05.Allocation
+import all IsingGraphCovers.Paper05.ComplexField
+import all IsingGraphCovers.Paper05.Critical
+import all IsingGraphCovers.Paper05.Example
+import all IsingGraphCovers.Paper05.Existence
+import all IsingGraphCovers.Paper05.Integral
+import all IsingGraphCovers.Paper05.Prism
+import all IsingGraphCovers.Paper05.Probability
+import all IsingGraphCovers.Paper05.Quartic
+import all IsingGraphCovers.Paper05.Response
+import all IsingGraphCovers.Paper05.Results
+import all IsingGraphCovers.Paper05.Rounding
+import all IsingGraphCovers.Paper05.Window
+import all IsingGraphCovers.Paper05.Zeros
 import Lean.Util.CollectAxioms
 
 /-! Check transitive axiom dependencies of the entire series, including
@@ -460,3 +475,16 @@ example : ∃ j > (0:ℝ), ∀ J ∈ Set.Ioc (0:ℝ) j,
   refine ⟨j,hj,fun J hJ => ?_⟩
   obtain ⟨x,hx,root,_,_,ne,all,con,_⟩ := on J hJ
   exact ⟨x,hx,root,ne,all,con⟩
+
+-- The quartic integral has a closest simple zero without a convergence hypothesis.
+open PaperV in
+example : ∃ z, quarticIntegral z = 0 ∧ deriv quarticIntegral z ≠ 0 ∧
+    ‖z‖ = zeroRadius quarticIntegral ∧ 0 < ‖z‖ :=
+  integral_has_simple_zero
+
+-- The minus sign in the quadratic substitution preserves both axis gaps.
+open PaperV in
+example (D x : ℝ) :
+    normalized (-(D:ℂ) * (x:ℂ)^2) ≠ 0 ∧
+    normalized (-(D:ℂ) * ((x:ℂ) * Complex.I)^2) ≠ 0 :=
+  axes_zero_free D x

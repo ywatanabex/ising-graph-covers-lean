@@ -8,6 +8,7 @@ Selected Lean proofs for the series. Each tag includes the earlier parts.
 | II | Cycles, Surfaces, and Phase Diagrams of Ising-Weighted Graph Covers | [v1.1.0](https://github.com/ywatanabex/ising-graph-covers-lean/tree/v1.1.0) |
 | III | Equivalent Large Deviation Problems for Lee–Yang Zeros and Local Statistics of Random Cubic Graphs | [v1.2.0](https://github.com/ywatanabex/ising-graph-covers-lean/tree/v1.2.0) |
 | IV | Structural Transitions and Slow Rewiring in Ising-Weighted Graph Covers | [v1.3.0](https://github.com/ywatanabex/ising-graph-covers-lean/tree/v1.3.0) |
+| V | Critical Zeros of Ising Antiferromagnets on Random Lifts with the Same Limiting Pressure | [v1.4.0](https://github.com/ywatanabex/ising-graph-covers-lean/tree/v1.4.0) |
 
 Both Lean and Mathlib are pinned to **v4.37.0**. The lockfile records the resolved commits.
 
@@ -821,10 +822,117 @@ for `J ≥ 0` and `3 tanh J < 1`. Both dynamics use the same finite-kernel
 definition of total variation. Theorem E and Appendix B are outside the
 scope of this formalization.
 
+## Part V
+
+[Critical Zeros of Ising Antiferromagnets on Random Lifts with the Same Limiting Pressure](IsingGraphCovers/Paper05.lean)
+
+The analytic results in [Results](IsingGraphCovers/Paper05/Results.lean)
+apply the same quartic integral to the nearest complex zero and to derivatives of
+the real pressure. **The convergence in Theorem B is an input.** The proofs
+start with the integral for the limiting function and with convergence hypotheses
+on the finite functions. They do not derive the convergence for random lifts.
+
+```lean
+import IsingGraphCovers.Paper05
+open IsingGraphCovers.PaperV
+
+#check singular_iff_bipartite
+#check quarticIntegral_ode
+#check integral_has_simple_zero
+#check quartic_matching
+#check first_radius_in_probability
+#check integral_pressure_response
+#check Switch.Prism.fixed_window
+#check Switch.Prism.tuned_window
+```
+
+### Double covers and the critical direction
+
+[Common.DoubleCover](IsingGraphCovers/Common/DoubleCover.lean) identifies
+wirings of a lift of the double cover with wirings of the original graph
+that exchange two fixed halves in every fibre. It preserves the spin sum.
+[ComplexField](IsingGraphCovers/Paper05/ComplexField.lean) proves the
+complex gauge transformation and evaluates the activity polynomial of
+[Part III](IsingGraphCovers/Paper03/LeeYang.lean) at `exp(2h)`.
+[Critical](IsingGraphCovers/Paper05/Critical.lean) connects these
+identities to field zeros. For the reduced form in Lemma 2.4 it proves
+the critical coefficient identity and, on a connected graph, singularity
+exactly in the bipartite case. The kernel is then the line spanned by
+the alternating sign vector. The comparison in total variation in
+Proposition 2.2 and the variational derivation of the form are outside
+the formalization.
+
+### The quartic integral and Theorem C(a)
+
+[Integral](IsingGraphCovers/Paper05/Integral.lean) defines
+`F(T) = ∫ exp(−x⁴ + T x²) dx` over the real line. Differentiation under
+the integral and integration by parts give the entire function and
+`4F″ = 2TF′ + F`. The file also proves a growth bound and nonvanishing
+on the real axis. [Existence](IsingGraphCovers/Paper05/Existence.lean)
+uses the growth bound and the equation to rule out a zero-free entire
+function. Together with [Quartic](IsingGraphCovers/Paper05/Quartic.lean)
+this yields simplicity and a zero of minimum modulus.
+For real `D`, the profile `F(−D w²)/F(0)` has no zeros on either axis.
+
+[Probability](IsingGraphCovers/Paper05/Probability.lean) handles sample
+spaces that vary with size. Assume local uniform convergence in probability
+to the profile on an open set, with holomorphy there with high probability.
+[Zeros](IsingGraphCovers/Paper05/Zeros.lean) and `quartic_matching`
+give one simple zero per disjoint neighbourhood of a limit zero inside
+a fixed compact window and exclude extra zeros there. The neighbourhoods
+must fit inside the window. For `D ≠ 0`, take an open set containing the
+closed disc through the first limit zeros. If the normalized function
+has the same zeros there as `Z(b w)`, with `b ≠ 0`, then
+`first_radius_in_probability` gives the limiting nearest distance
+divided by `|b|` as `√(min{|T| : F(T) = 0} / |D|)`. In the paper
+`b = N^(−1/4)`. The proof does not require a numerical identification
+of a closest zero.
+
+### Theorem D at orders two, four and six
+
+[Response](IsingGraphCovers/Paper05/Response.lean) uses a local logarithm
+at zero. Assume the same convergence near zero and an even normalized
+function represented locally by `exp(N p(b w))`, where `p` is the analytic
+pressure difference with its value at zero subtracted.
+For `μ = F′(0)/F(0)`, `integral_pressure_response` gives the limits of
+`N b^j p^(j)(0)` in probability.
+
+| Order j | Limit |
+| --- | --- |
+| 2 | −2Dμ |
+| 4 | 12D²(1/4 − μ²) |
+| 6 | −240D³μ³ |
+
+The proof uses neither a gamma-function evaluation of μ nor a global
+logarithm. Theorem C(b,c), the enumeration of distant zeros, the
+general-order assertion in D and the rate for law A are outside its scope.
+
+### Example 6.9
+
+[Allocation](IsingGraphCovers/Paper05/Allocation.lean) and
+[Prism](IsingGraphCovers/Paper05/Prism.lean) verify the four-type
+equation on the 72 directed edges of the Cartesian product of K₆ and K₂.
+The fixed parameter `z = 2/√5` gives a cubic correction with coefficient
+`−2/5` in `s = 4r/(3N)`. [Rounding](IsingGraphCovers/Paper05/Rounding.lean)
+preserves the total and keeps the rounding error strictly below one on
+each edge. [Window](IsingGraphCovers/Paper05/Window.lean) and
+[Example](IsingGraphCovers/Paper05/Example.lean) then compare the inverse
+eigenvalue to the linear centre for positive `r = o(N)`.
+
+* `fixed_window` gives an error of order `o(N^(−1/2))` exactly when
+  `r = o(N^(5/6))` for the fixed proportions and any such rounding.
+* `tuned_window` constructs integer allocations with error at most `96/N`
+  for all sufficiently large sizes.
+
+Both conclusions assume a positive eigenvector equation for the rounded
+weights. Existence of that eigenvector, identification with the spectral
+radius and the probabilistic analysis of switches and cuts are not proved
+here.
+
 ## Adding later parts
 
 Keep reusable definitions in `IsingGraphCovers/Common/`. Give each new part
-its own directory and entry module, for example `IsingGraphCovers/Paper05.lean`.
+its own directory and entry module, for example `IsingGraphCovers/Paper06.lean`.
 Import Common or the individual modules needed. Common must not import a part.
 Export the entry module from `IsingGraphCovers.lean` and add an `import all`
 for each new proof module in [Audit.lean](Audit.lean) to include private helpers.
