@@ -272,6 +272,22 @@ import all IsingGraphCovers.Paper05.Results
 import all IsingGraphCovers.Paper05.Rounding
 import all IsingGraphCovers.Paper05.Window
 import all IsingGraphCovers.Paper05.Zeros
+import all IsingGraphCovers.Paper06.Cancellation
+import all IsingGraphCovers.Paper06.Cauchy
+import all IsingGraphCovers.Paper06.CauchyLaw
+import all IsingGraphCovers.Paper06.Consequences
+import all IsingGraphCovers.Paper06.Displacement
+import all IsingGraphCovers.Paper06.Fisher
+import all IsingGraphCovers.Paper06.Increments
+import all IsingGraphCovers.Paper06.Kernel
+import all IsingGraphCovers.Paper06.Lattice
+import all IsingGraphCovers.Paper06.Limits
+import all IsingGraphCovers.Paper06.Poisson
+import all IsingGraphCovers.Paper06.RootStep
+import all IsingGraphCovers.Paper06.Separation
+import all IsingGraphCovers.Paper06.Symmetry
+import all IsingGraphCovers.Paper06.Telescope
+import all IsingGraphCovers.Paper06.TwoCouplings
 import Lean.Util.CollectAxioms
 
 /-! Check transitive axiom dependencies of the entire series, including
@@ -488,3 +504,12 @@ example (D x : ℝ) :
     normalized (-(D:ℂ) * (x:ℂ)^2) ≠ 0 ∧
     normalized (-(D:ℂ) * ((x:ℂ) * Complex.I)^2) ≠ 0 :=
   axes_zero_free D x
+
+-- The finite sign law includes ties, even for an empty schedule.
+open PaperVI in
+example {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
+    {M : ℕ} (hM : 2 ≤ M) (L : List E) (G : Graph V E) (J : E → ℝ)
+    (j : Fin (Fintype.card V * M)) :
+    prob L (fun x => 0 < delta L (ranked G J j) x) =
+      (1 - prob L (fun x => delta L (ranked G J j) x = 0)) / 2 :=
+  (ranked_sign_law L G J hM j).2

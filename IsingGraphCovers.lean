@@ -6,3 +6,4 @@ public import IsingGraphCovers.Paper02
 public import IsingGraphCovers.Paper03
 public import IsingGraphCovers.Paper04
 public import IsingGraphCovers.Paper05
+public import IsingGraphCovers.Paper06

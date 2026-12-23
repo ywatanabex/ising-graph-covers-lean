@@ -9,6 +9,7 @@ Selected Lean proofs for the series. Each tag includes the earlier parts.
 | III | Equivalent Large Deviation Problems for Lee–Yang Zeros and Local Statistics of Random Cubic Graphs | [v1.2.0](https://github.com/ywatanabex/ising-graph-covers-lean/tree/v1.2.0) |
 | IV | Structural Transitions and Slow Rewiring in Ising-Weighted Graph Covers | [v1.3.0](https://github.com/ywatanabex/ising-graph-covers-lean/tree/v1.3.0) |
 | V | Critical Zeros of Ising Antiferromagnets on Random Lifts with the Same Limiting Pressure | [v1.4.0](https://github.com/ywatanabex/ising-graph-covers-lean/tree/v1.4.0) |
+| VI | How Lee–Yang Zeros Fluctuate and Respond to a Single Switch in Random Lifts | [v1.5.0](https://github.com/ywatanabex/ising-graph-covers-lean/tree/v1.5.0) |
 
 Both Lean and Mathlib are pinned to **v4.37.0**. The lockfile records the resolved commits.
 
@@ -929,10 +930,97 @@ weights. Existence of that eigenvector, identification with the spectral
 radius and the probabilistic analysis of switches and cuts are not proved
 here.
 
+## Part VI
+
+[Paper06](IsingGraphCovers/Paper06.lean) treats finite switches, algebraic
+steps in the displacement estimates and consequences of the limiting cycle
+laws. The finite sign identity (5.2) holds directly for ranked zeros of the
+activity polynomial. The proofs of Theorems A–C are partial.
+
+```lean
+import IsingGraphCovers.Paper06
+open IsingGraphCovers.PaperVI
+
+#check ranked_sign_law
+#check two_paths
+#check root_step
+#check stationary_covariance
+#check cauchy_limit
+#check FisherGaussian.difference_scale
+#check lattice_full_signs
+```
+
+### Ranked zeros and finite switches
+
+* [Poisson](IsingGraphCovers/Paper06/Poisson.lean) proves that switches on
+  different base edges commute and that a fixed switch sequence preserves
+  the uniform law. It also bounds the probability of hitting a given cycle.
+* [Symmetry](IsingGraphCovers/Paper06/Symmetry.lean) constructs a
+  measure-preserving involution for any prescribed list of base edges.
+  `ranked_sign_law` gives equal probabilities of moving up and down, each
+  half the probability of a change. The initial wiring and the ordered
+  distinct row pairs are sampled independently and uniformly. Ranks in
+  Lean start at zero and include multiplicities.
+* [Displacement](IsingGraphCovers/Paper06/Displacement.lean) proves
+  invariance of the number and product of roots. Its velocity formula
+  assumes a differentiable branch through a simple root of a polynomial
+  interpolation. The finite sign identity requires no such branch.
+
+### Theorems A and B
+
+[Consequences](IsingGraphCovers/Paper06/Consequences.lean) differentiates
+the cycle series at the edge under locally uniform convergence.
+`common_edge` uses uniform convergence to compare ranks approaching the
+same edge. `critical_shift` checks the coefficient given the derivative
+identities. For Corollary 4.2, `survivor_covariance` isolates the contribution
+of survivors, and `stationary_covariance` sums the lag covariances assuming
+orthogonality across cycle types and square summability of the weights.
+The uniform approximation of all ranks and the process coupling are inputs.
+
+### Theorem C and the response to a switch
+
+* [Telescope](IsingGraphCovers/Paper06/Telescope.lean) and
+  [Cancellation](IsingGraphCovers/Paper06/Cancellation.lean) prove the
+  telescoping and row identities of Lemma 5.11, the overlap count (5.11),
+  and the two-path sum (5.12) under the local splice and weight hypotheses.
+  They retain the full diagonal term and verify the cancellations.
+* [RootStep](IsingGraphCovers/Paper06/RootStep.lean) turns local derivative
+  and remainder bounds into a root displacement estimate and controls
+  accumulated errors. The analytic moment and localisation estimates for
+  lifts and the Poisson approximation in Proposition 5.12 are outside the
+  formalisation.
+* [Increments](IsingGraphCovers/Paper06/Increments.lean),
+  [Cauchy](IsingGraphCovers/Paper06/Cauchy.lean) and
+  [CauchyLaw](IsingGraphCovers/Paper06/CauchyLaw.lean) give the Poisson
+  exponent, evaluate the integral of Proposition 5.2 and identify the
+  centred Cauchy law by Fourier inversion. Given convergence of the
+  exponents to the renewal integral, `cauchy_limit` gives weak convergence
+  with scale `π r g / (2 α²)`. Positive scale yields the two sign limits
+  of Corollary 5.5.
+* [Kernel](IsingGraphCovers/Paper06/Kernel.lean) and
+  [Separation](IsingGraphCovers/Paper06/Separation.lean) handle identical
+  transition matrices, the entropy gap for distinct matrices, separation
+  given a path law of large numbers and independence from factorisation
+  of characteristic functions. [TwoCouplings](IsingGraphCovers/Paper06/TwoCouplings.lean)
+  treats Example 5.7 on the complete graph on four vertices, assuming the
+  critical expansion and the differentiated Perron equation.
+* [Fisher](IsingGraphCovers/Paper06/Fisher.lean) and
+  [Limits](IsingGraphCovers/Paper06/Limits.lean) prove positivity in the
+  semidefinite sense and compute the Gaussian likelihood integral in
+  Proposition 5.3. The difference scale is `σ₀ (4 Φ(d/2) − 2)`, including
+  zero distance. The stopped renewal limit is an input.
+* [Lattice](IsingGraphCovers/Paper06/Lattice.lean) separates the phase
+  measures of Proposition 5.6 and proves absence of atoms from independent
+  Poisson components. In [Limits](IsingGraphCovers/Paper06/Limits.lean),
+  `lattice_full_signs` assumes weak convergence along each phase, symmetry
+  and the Poisson decompositions. It gives the sign limits on the full
+  sequence. The nonconvergence result for the one-switch laws also
+  assumes uniqueness of the Lévy measure.
+
 ## Adding later parts
 
 Keep reusable definitions in `IsingGraphCovers/Common/`. Give each new part
-its own directory and entry module, for example `IsingGraphCovers/Paper06.lean`.
+its own directory and entry module, for example `IsingGraphCovers/Paper07.lean`.
 Import Common or the individual modules needed. Common must not import a part.
 Export the entry module from `IsingGraphCovers.lean` and add an `import all`
 for each new proof module in [Audit.lean](Audit.lean) to include private helpers.
